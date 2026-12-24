@@ -4,7 +4,12 @@
 - 仓库：`GongChan-Community/GongChan-Community-Page`（public）
 - 线上地址（GitHub Pages）：<https://gongchan-community.github.io/GongChan-Community-Page/>
 
-push 到 `main` 后，GitHub Actions 以 `BASE_PATH=/GongChan-Community-Page` 构建静态站，把 `dist/`（含 `.nojekyll`）推送到 `gh-pages` 分支，由 GitHub Pages 发布（Source：`gh-pages` 分支 `/`，无自定义域名）。
+push 到 `main` 后，GitHub Actions 自动检测 GitHub Pages 设置并构建：
+
+- **没有自定义域名**（当前）：项目页子路径构建（`BASE_PATH=/GongChan-Community-Page`，`SITE_URL=https://gongchan-community.github.io/GongChan-Community-Page`），资源走 `/GongChan-Community-Page/assets/...`。
+- **设置自定义域名后**：自动切换为根路径构建（`BASE_PATH` 为空，`SITE_URL=https://<自定义域名>`），资源直接走 `/assets/...`，并在 `gh-pages` 根目录写入 `CNAME` 文件。
+
+随后把 `dist/`（含 `.nojekyll`）推送到 `gh-pages` 分支，由 GitHub Pages 发布（Source：`gh-pages` 分支 `/`）。
 
 ## 目录
 

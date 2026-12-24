@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pages: read
 
 jobs:
   github-pages:
@@ -15,10 +16,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build for GitHub Pages (project path /GongChan-Community-Page)
+      - name: Detect GitHub Pages base path (custom domain vs project page)
+        id: pagesurl
         env:
-          SITE_URL: https://gongchan-community.github.io/GongChan-Community-Page
-          BASE_PATH: /GongChan-Community-Page
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CNAME=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.cname // ""' 2>/dev/null || true)
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          if [ -n "$CNAME" ]; then
+            # 自定义域名：站点在根路径，资源直接 /assets/...
+            echo "base_path=" >> "$GITHUB_OUTPUT"
+            echo "site_url=https://$CNAME" >> "$GITHUB_OUTPUT"
+            echo "custom_domain=$CNAME" >> "$GITHUB_OUTPUT"
+          else
+            # 默认项目页：站点在 /<repo>/ 子路径
+            echo "base_path=/$REPO_NAME" >> "$GITHUB_OUTPUT"
+            echo "site_url=https://$OWNER.github.io/$REPO_NAME" >> "$GITHUB_OUTPUT"
+            echo "custom_domain=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build for GitHub Pages
+        env:
+          SITE_URL: ${{ steps.pagesurl.outputs.site_url }}
+          BASE_PATH: ${{ steps.pagesurl.outputs.base_path }}
         run: |
           python3 scripts/build_site.py
           python3 scripts/build_fonts.py
@@ -26,6 +47,9 @@ jobs:
       - name: Publish to gh-pages branch
         run: |
           touch dist/.nojekyll
+          if [ -n "${{ steps.pagesurl.outputs.custom_domain }}" ]; then
+            printf '%s\n' "${{ steps.pagesurl.outputs.custom_domain }}" > dist/CNAME
+          fi
           cd dist
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"

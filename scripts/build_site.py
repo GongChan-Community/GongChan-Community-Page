@@ -405,7 +405,7 @@ def page_home():
         </div>
         <figure class="about-art reveal" style="--d:.08s">
           <img src="/assets/img/ui/about-art-hd.webp" alt="合作社社区插画" width="1667" height="983" loading="lazy">
-          <figcaption><span>FIG. 02</span><span>COMMUNITY ART</span></figcaption>
+          <figcaption><span>ATA_E 绘制</span><span>Illustrated by ATA_E</span></figcaption>
         </figure>
       </div>
     </section>

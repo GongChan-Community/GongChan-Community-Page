@@ -551,7 +551,6 @@ def page_members():
           <h1 id="pageTitle"><span class="line"><span class="hl">成员</span></span></h1>
           <div class="page-meta">
             <span class="page-tag red">21 位成员</span>
-            <span class="page-tag">按原名单顺序</span>
             <span class="page-tag">头像来自 Minotar</span>
           </div>
         </div>

@@ -445,7 +445,6 @@ def page_home():
 {member_wall()}
         </div>
         <div class="member-note">
-          <span>21 MEMBERS · 按原名单顺序</span>
           <span>头像来自 Minotar（Minecraft 正版皮肤）</span>
         </div>
       </div>
@@ -566,7 +565,6 @@ def page_members():
 {member_wall()}
         </div>
         <div class="member-note">
-          <span>21 MEMBERS · 按原名单顺序</span>
           <span>头像来自 Minotar（Minecraft 正版皮肤）</span>
         </div>
       </div>

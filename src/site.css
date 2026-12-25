@@ -646,9 +646,9 @@ h1,h2,h3,p,figure,blockquote,dl,dd{margin:0}
   .notfound .code{text-shadow:5px 5px 0 var(--ink)}
 }
 
-/* ---------- 02 合作社提供：左侧缩小 + 右侧双海报拼贴 ---------- */
+/* ---------- 02 合作社提供：左侧缩小 + 右侧透明背景插画 ---------- */
 .about{padding:80px 0}
-.about-grid{grid-template-columns:1.05fr .95fr;gap:48px}
+.about-grid{grid-template-columns:1.05fr .95fr;gap:44px}
 .about .sec-kicker{margin-bottom:12px}
 .about h2{font-size:clamp(38px,4.4vw,62px);margin:10px 0 10px}
 .about-sub{font-size:clamp(17px,1.7vw,22px);margin-bottom:20px}
@@ -658,23 +658,25 @@ h1,h2,h3,p,figure,blockquote,dl,dd{margin:0}
 .provide h3{font-size:19px;margin:9px 0 6px}
 .provide p{font-size:12.5px;line-height:1.75}
 
-.poster-stack{position:relative;width:100%;max-width:440px;margin:0 auto;padding:6px 0}
-.poster-card{position:relative;margin:0;width:86%;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:10px 10px 11px;transform:rotate(-1.8deg);box-shadow:10px 10px 0 var(--red);z-index:3}
-.poster-card:nth-child(2){width:82%;margin-left:auto;margin-top:-20px;padding-top:34px;transform:rotate(1.4deg);box-shadow:10px 10px 0 var(--yellow);z-index:2}
-.poster-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1.5px solid var(--ink)}
-.poster-tape{position:absolute;top:-13px;left:50%;width:92px;height:24px;background:rgba(237,181,62,.9);border:1px solid rgba(23,20,16,.3);transform:translateX(-50%) rotate(-2deg);z-index:4}
-.poster-card:nth-child(2) .poster-tape{display:none}
-.poster-card figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:600 9.5px/1.3 var(--mono);letter-spacing:.08em;color:var(--ink-soft)}
-.poster-card figcaption b{color:var(--red-text);font-weight:600}
+.about-art{position:relative;margin:0 auto;width:min(100%,560px);isolation:isolate}
+.about-art::before{content:"";position:absolute;left:2%;right:0;top:2%;bottom:12%;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%, rgba(237,181,62,.26) 0%, rgba(195,43,30,.2) 36%, rgba(23,20,16,0) 70%);
+  filter:blur(4px);}
+.about-art::after{content:"";position:absolute;right:-3%;top:-2%;width:132px;height:132px;z-index:-1;opacity:.55;pointer-events:none;
+  background-image:radial-gradient(rgba(241,235,221,.4) 1.6px, transparent 1.6px);background-size:11px 11px;
+  -webkit-mask-image:radial-gradient(circle at 62% 38%, #000 0%, transparent 70%);
+  mask-image:radial-gradient(circle at 62% 38%, #000 0%, transparent 70%);}
+.about-art img{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));}
+.about-art figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding:0 8px;
+  font:500 10px/1.4 var(--mono);letter-spacing:.1em;color:rgba(241,235,221,.6);}
 @media (max-width:900px){
   .about-grid{grid-template-columns:1fr;gap:40px}
-  .poster-stack{max-width:420px}
+  .about-art{max-width:500px}
 }
 @media (max-width:600px){
   .about{padding:58px 0}
   .about h2{font-size:38px}
-  .poster-card{width:90%}
-  .poster-card:nth-child(2){width:86%;margin-top:-14px;padding-top:26px}
+  .about-art figcaption{font-size:9.5px;padding:0 2px}
 }
 
 /* 卡片内文字固定为墨色（深色区块里也不会继承成浅色） */

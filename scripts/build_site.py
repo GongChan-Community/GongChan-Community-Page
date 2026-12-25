@@ -393,18 +393,10 @@ def page_home():
 {provide_cards()}
           </div>
         </div>
-        <div class="poster-stack reveal" style="--d:.08s">
-          <figure class="poster-card">
-            <span class="poster-tape" aria-hidden="true"></span>
-            <img src="/assets/img/ui/poster-2.jpg" alt="共产合作社区招新海报 2" width="1200" height="675" loading="lazy">
-            <figcaption><b>PROMOTION 02</b><span>RECRUITING</span></figcaption>
-          </figure>
-          <figure class="poster-card">
-            <span class="poster-tape" aria-hidden="true"></span>
-            <img src="/assets/img/ui/poster-1.jpg" alt="共产合作社区招新海报 1" width="1200" height="675" loading="lazy">
-            <figcaption><b>PROMOTION 01</b><span>RECRUITING</span></figcaption>
-          </figure>
-        </div>
+        <figure class="about-art reveal" style="--d:.08s">
+          <img src="/assets/img/ui/about-art.webp" alt="合作社社区插画" width="1100" height="648" loading="lazy">
+          <figcaption><span>FIG. 02</span><span>COMMUNITY ART</span></figcaption>
+        </figure>
       </div>
     </section>
 

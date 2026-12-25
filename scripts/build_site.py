@@ -438,7 +438,7 @@ def page_home():
           <div class="sec-kicker"><span>( 04 )</span><span>COOP MEMBERS</span></div>
           <div class="sec-title-row">
             <h2 id="membersTitle">成员</h2>
-            <p>21 位伙伴，一起搭建、研究、聊天和闲逛。名单按原名单顺序排列。</p>
+            <p>社区主要成员</p>
           </div>
         </header>
         <div class="member-wall">
@@ -556,7 +556,7 @@ def page_members():
             <span class="page-tag">头像来自 Minotar</span>
           </div>
         </div>
-        <p class="page-desc">21 位伙伴，一起搭建、研究、聊天和闲逛。名单按原名单顺序排列，一位不少。</p>
+        <p class="page-desc">社区主要成员</p>
       </div>
     </section>
 

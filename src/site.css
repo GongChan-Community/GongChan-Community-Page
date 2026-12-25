@@ -666,7 +666,7 @@ h1,h2,h3,p,figure,blockquote,dl,dd{margin:0}
   background-image:radial-gradient(rgba(241,235,221,.4) 1.6px, transparent 1.6px);background-size:11px 11px;
   -webkit-mask-image:radial-gradient(circle at 62% 38%, #000 0%, transparent 70%);
   mask-image:radial-gradient(circle at 62% 38%, #000 0%, transparent 70%);}
-.about-art img{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));}
+.about-art img{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:1667/983;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));}
 .about-art figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding:0 8px;
   font:500 10px/1.4 var(--mono);letter-spacing:.1em;color:rgba(241,235,221,.6);}
 @media (max-width:900px){

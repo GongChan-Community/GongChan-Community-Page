@@ -4,6 +4,7 @@
 读取 content/*.json，生成 dist/ 纯静态多页站点。
 输出纯静态站点 dist/，供 GitHub Pages 发布使用（项目子路径 /GongChan-Community-Page）。
 """
+import hashlib
 import json
 import os
 import shutil
@@ -43,6 +44,15 @@ for g in GALLERY:
 QQ_GROUP = SITE['contact']['qqGroupUrl']
 QQ_NUMBER = SITE['contact']['qq']
 
+def _asset_hash(rel):
+    with open(os.path.join(ROOT, rel), 'rb') as f:
+        return hashlib.md5(f.read()).hexdigest()[:8]
+
+CSS_FILE = f'site.{_asset_hash("src/site.css")}.css'
+JS_FILE = f'app.{_asset_hash("src/app.js")}.js'
+CSS_HREF = f'/assets/css/{CSS_FILE}'
+JS_HREF = f'/assets/js/{JS_FILE}'
+
 
 # --------------------------------------------------------------------------
 # 共享片段
@@ -73,7 +83,7 @@ def head(title, desc, path, og_type='website'):
   <link rel="apple-touch-icon" href="/assets/img/ui/apple-touch-icon.png">
   <link rel="mask-icon" href="/assets/img/ui/safari-pinned-tab.svg" color="#C32B1E">
   <link rel="stylesheet" href="/assets/fonts/fonts.css">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="{CSS_HREF}">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -175,7 +185,7 @@ def footer():
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 共产合作社区</span>
+        <span>© 2027 共产合作社区</span>
         <span class="footer-credit">网站设计：{DESIGNER}</span>
       </div>
     </div>
@@ -394,7 +404,7 @@ def page_home():
           </div>
         </div>
         <figure class="about-art reveal" style="--d:.08s">
-          <img src="/assets/img/ui/about-art.webp" alt="合作社社区插画" width="1100" height="648" loading="lazy">
+          <img src="/assets/img/ui/about-art-hd.webp" alt="合作社社区插画" width="1667" height="983" loading="lazy">
           <figcaption><span>FIG. 02</span><span>COMMUNITY ART</span></figcaption>
         </figure>
       </div>
@@ -462,7 +472,7 @@ def page_home():
   </div>
 
   <script>window.GALLERY = {gallery_json};</script>
-  <script src="/assets/js/app.js"></script>
+  <script src="{JS_HREF}"></script>
 </body>
 </html>
 '''
@@ -520,7 +530,7 @@ def page_gallery():
   </div>
 
   <script>window.GALLERY = {gallery_json};</script>
-  <script src="/assets/js/app.js"></script>
+  <script src="{JS_HREF}"></script>
 </body>
 </html>
 '''
@@ -659,7 +669,7 @@ def page_join():
   </main>
 {footer()}
 
-  <script src="/assets/js/app.js"></script>
+  <script src="{JS_HREF}"></script>
 </body>
 </html>
 '''
@@ -749,9 +759,9 @@ def main():
     # 静态资源
     copy_tree(os.path.join(ROOT, 'assets', 'img'), os.path.join(DIST, 'assets', 'img'))
     os.makedirs(os.path.join(DIST, 'assets', 'css'), exist_ok=True)
-    shutil.copy2(os.path.join(ROOT, 'src', 'site.css'), os.path.join(DIST, 'assets', 'css', 'site.css'))
+    shutil.copy2(os.path.join(ROOT, 'src', 'site.css'), os.path.join(DIST, 'assets', 'css', CSS_FILE))
     os.makedirs(os.path.join(DIST, 'assets', 'js'), exist_ok=True)
-    shutil.copy2(os.path.join(ROOT, 'src', 'app.js'), os.path.join(DIST, 'assets', 'js', 'app.js'))
+    shutil.copy2(os.path.join(ROOT, 'src', 'app.js'), os.path.join(DIST, 'assets', 'js', JS_FILE))
 
     # 字体占位：若已生成则保留；否则写空 css 由 build_fonts.py 生成
     fonts_dir = os.path.join(DIST, 'assets', 'fonts')

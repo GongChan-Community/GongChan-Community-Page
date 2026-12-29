@@ -3,120 +3,160 @@
     "no": "01",
     "source": "/共产合作/picture/showcase2.png",
     "file": "showcase2.png",
-    "credit": "Photographed by 86zx"
+    "credit": "Photographed by 86zx",
+    "title": "花海夜景",
+    "alt": "夜空下，一座亮灯的尖顶建筑立在紫色花田中央"
   },
   {
     "no": "02",
     "source": "/共产合作/picture/showcase3.png",
     "file": "showcase3.png",
-    "credit": "Photographed by Yugut_"
+    "credit": "Photographed by Yugut_",
+    "title": "草地上的装置",
+    "alt": "从上方看，玩家站在草地上的方形装置旁"
   },
   {
     "no": "03",
     "source": "/共产合作/picture/showcase4.png",
     "file": "showcase4.png",
-    "credit": "Photographed by Yugut_"
+    "credit": "Photographed by Yugut_",
+    "title": "云间楼阁",
+    "alt": "多层飞檐建筑立在山间，右侧远处可见巨型人像"
   },
   {
     "no": "04",
     "source": "/共产合作/picture/showcase5.png",
     "file": "showcase5.png",
-    "credit": "Photographed by 86zx"
+    "credit": "Photographed by 86zx",
+    "title": "夜色洋房",
+    "alt": "夜色中，一座亮着窗灯的现代多层房屋立在石阶尽头"
   },
   {
     "no": "05",
     "source": "/共产合作/picture/showcase7.png",
     "file": "showcase7.png",
-    "credit": "Photographed by MIXKINE"
+    "credit": "Photographed by MIXKINE",
+    "title": "红毯长廊",
+    "alt": "室内长廊铺着红毯，两侧是木地板、吊灯和墙上的画"
   },
   {
     "no": "06",
     "source": "/共产合作/picture/showcase10.jpg",
     "file": "showcase10.jpg",
-    "credit": "Photographed by Yugut_"
+    "credit": "Photographed by Yugut_",
+    "title": "龙前合影",
+    "alt": "多排玩家角色在大型建筑和巨龙装饰前合影"
   },
   {
     "no": "07",
     "source": "/共产合作/picture/showcase9.png",
     "file": "showcase9.png",
-    "credit": "Photographed by 86zx"
+    "credit": "Photographed by 86zx",
+    "title": "屋顶合影",
+    "alt": "几位玩家角色站在屋顶平台上，前景可见桌球台"
   },
   {
     "no": "08",
     "source": "/共产合作/picture/showcase11.png",
     "file": "showcase11.png",
-    "credit": "Photographed by Yugut_"
+    "credit": "Photographed by Yugut_",
+    "title": "花树下的伙伴",
+    "alt": "七位玩家角色坐在草地上，身后是开满花的树和房屋"
   },
   {
     "no": "09",
     "source": "/共产合作/picture/showcase12.png",
     "file": "showcase12.png",
-    "credit": "Photographed by 86zx"
+    "credit": "Photographed by 86zx",
+    "title": "山谷花径",
+    "alt": "石板路穿过白色花丛，远处是山谷中的石砌建筑"
   },
   {
     "no": "10",
     "source": "/共产合作/picture/showcase14fixed.png",
     "file": "showcase14fixed.png",
-    "credit": "Photographed by MIXKINE"
+    "credit": "Photographed by MIXKINE",
+    "title": "竖琴礼堂",
+    "alt": "白色巨型竖琴建筑立在廊柱和花园后方"
   },
   {
     "no": "11",
     "source": "/共产合作/picture/sshowcase15.png",
     "file": "sshowcase15.png",
-    "credit": "Photographed by Su_Wai_ai"
+    "credit": "Photographed by Su_Wai_ai",
+    "title": "灯下夜话",
+    "alt": "夜晚木桥上，两位玩家角色坐在灯笼旁"
   },
   {
     "no": "12",
     "source": "/共产合作/picture/showcase16.png",
     "file": "showcase16.png",
-    "credit": "Photographed by 86zx"
+    "credit": "Photographed by 86zx",
+    "title": "窗后花房",
+    "alt": "透过玻璃窗，一位玩家角色站在摆满花草的室内"
   },
   {
     "no": "13",
     "source": "/共产合作/picture/creature15.jpg",
     "file": "creature15.jpg",
-    "credit": "Created by Yugut_"
+    "credit": "Created by Yugut_",
+    "title": "舞台合奏",
+    "alt": "红幕舞台上，几位玩家角色分别演奏和表演"
   },
   {
     "no": "14",
     "source": "/共产合作/picture/showcase17.png",
     "file": "showcase17.png",
-    "credit": "Photographed by 86zx"
+    "credit": "Photographed by 86zx",
+    "title": "樱花近影",
+    "alt": "两位玩家角色的近景，身后是樱花树和石桥"
   },
   {
     "no": "15",
     "source": "/共产合作/picture/showcase19.png",
     "file": "showcase19.png",
-    "credit": "Created by hc_G"
+    "credit": "Created by hc_G",
+    "title": "湖畔聚会",
+    "alt": "许多玩家角色聚集在湖边草地和木平台上"
   },
   {
     "no": "16",
     "source": "/共产合作/picture/creature7.jpg",
     "file": "creature7.jpg",
-    "credit": "Created by Yugut_"
+    "credit": "Created by Yugut_",
+    "title": "影院时光",
+    "alt": "几位玩家角色坐在红色影院座椅中，头顶有放映光"
   },
   {
     "no": "17",
     "source": "member-upload",
     "file": "showcase20.jpg",
-    "credit": "Photographed by MIXKINE"
+    "credit": "Photographed by MIXKINE",
+    "title": "双塔礼堂",
+    "alt": "浅色双塔建筑立在平静水面上，天空晴朗"
   },
   {
     "no": "18",
     "source": "member-upload",
     "file": "showcase21.jpg",
-    "credit": "Photographed by MIXKINE"
+    "credit": "Photographed by MIXKINE",
+    "title": "海面倒影",
+    "alt": "金色弧形标志立在海中石台上，水面映出倒影"
   },
   {
     "no": "19",
     "source": "member-upload",
     "file": "showcase22.jpg",
-    "credit": "Photographed by MIXKINE"
+    "credit": "Photographed by MIXKINE",
+    "title": "水上宅邸",
+    "alt": "白色多层宅邸立在水上平台中央，前方有两块绿地"
   },
   {
     "no": "20",
     "source": "member-upload",
     "file": "showcase23.jpg",
-    "credit": "Photographed by MIXKINE"
+    "credit": "Photographed by MIXKINE",
+    "title": "月下宫殿",
+    "alt": "夜晚，亮灯的白色宫殿和回廊倒映在水面上"
   }
 ]

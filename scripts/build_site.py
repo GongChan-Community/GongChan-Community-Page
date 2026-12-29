@@ -39,19 +39,32 @@ for g in GALLERY:
         'no': g['no'],
         'src': f'/assets/img/gallery/{stem}.jpg',
         'credit': g['credit'],
+        'title': g.get('title') or '',
+        'alt': g.get('alt') or f"共产合作社区画廊作品 {g['no']}，{g['credit']}",
     })
 
 QQ_GROUP = SITE['contact']['qqGroupUrl']
 QQ_NUMBER = SITE['contact']['qq']
+IN_GAME = SITE['contact']['inGame']
+MEMBER_COUNT = len(MEMBERS)
+GALLERY_COUNT = len(GALLERY_ITEMS)
+SEEK_COUNT = len(RECRUIT['seeking'])
+HOME_PREVIEW = 3
+
 
 def _asset_hash(rel):
     with open(os.path.join(ROOT, rel), 'rb') as f:
         return hashlib.md5(f.read()).hexdigest()[:8]
 
+
 CSS_FILE = f'site.{_asset_hash("src/site.css")}.css'
 JS_FILE = f'app.{_asset_hash("src/app.js")}.js'
 CSS_HREF = f'/assets/css/{CSS_FILE}'
 JS_HREF = f'/assets/js/{JS_FILE}'
+
+
+def gallery_payload():
+    return json.dumps(GALLERY_ITEMS, ensure_ascii=False)
 
 
 # --------------------------------------------------------------------------
@@ -91,24 +104,9 @@ def head(title, desc, path, og_type='website'):
 
 
 def topbar():
-    items = [
-        '共产合作社区 · 招新进行中',
-        '一起玩乐，一起创造',
-        '建筑 / 生电 / 零基础新手',
-        '资源共享，互相帮助',
-        '欢迎新伙伴加入合作社',
-    ]
-    group = '\n'.join(f'        <span class="item">{x}</span>' for x in items)
-    return f'''
-  <div class="topbar" aria-hidden="true">
-    <div class="topbar-track">
-      <div class="ticker-group">
-{group}
-      </div>
-      <div class="ticker-group">
-{group}
-      </div>
-    </div>
+    return '''
+  <div class="topbar">
+    <p class="topbar-static">共产合作社区 · 招新进行中 · 一起玩乐，一起创造</p>
   </div>'''
 
 
@@ -123,8 +121,9 @@ NAV_ITEMS = [
 def header(active):
     links = []
     for key, href, label in NAV_ITEMS:
+        current = ' aria-current="page"' if key == active else ''
         cls = ' class="is-active"' if key == active else ''
-        links.append(f'        <a href="{href}"{cls}>{label}</a>')
+        links.append(f'        <a href="{href}"{cls}{current}>{label}</a>')
     return f'''
   <header class="site-header" id="siteHeader">
     <div class="wrap header-inner">
@@ -139,7 +138,11 @@ def header(active):
 {chr(10).join(links)}
       </nav>
       <div class="header-cta">
-        <a class="btn btn-primary btn-sm" href="{QQ_GROUP}" target="_blank" rel="noopener">加入审核群 <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-primary btn-sm header-join" href="{QQ_GROUP}" target="_blank" rel="noopener" aria-label="加入审核群">
+          <span class="header-join-full">加入审核群</span>
+          <span class="header-join-short" aria-hidden="true">进群</span>
+          <span aria-hidden="true">↗</span>
+        </a>
         <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">菜单</button>
       </div>
     </div>
@@ -172,7 +175,7 @@ def footer():
           <h3>找到我们</h3>
           <ul>
             <li><a href="{QQ_GROUP}" target="_blank" rel="noopener">审核群 · qm.qq.com/q/8CIDtGEg5a</a></li>
-            <li><span>游戏内 / QQ：Yugut_ · {QQ_NUMBER}</span></li>
+            <li><span>游戏内 {esc(IN_GAME)} · QQ {QQ_NUMBER}</span></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -191,38 +194,44 @@ def footer():
     </div>
   </footer>'''
 
+
 def ticker():
     block = '<span>我们在寻找</span><i>✦</i><span>建筑达人</span><i>✦</i><span>生电高手</span><i>✦</i><span>零基础新手</span><i>✦</i>'
     return f'''
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <div class="ticker-group">{block * 2}</div>
-      <div class="ticker-group">{block * 2}</div>
+  <div class="ticker-bar">
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">{block * 2}</div>
+        <div class="ticker-group">{block * 2}</div>
+      </div>
     </div>
+    <button class="ticker-pause" id="tickerPause" type="button" aria-pressed="false">暂停滚动</button>
   </div>'''
 
 
-def shot(idx, item, hidden=False, lazy=True):
+def shot(idx, item, lazy=True):
     alt = item.get('alt') or f"共产合作社区画廊作品 {item['no']}，{item['credit']}"
+    title = item.get('title') or f"作品 {item['no']}"
     loading = ' loading="lazy"' if lazy else ''
-    hid = ' hidden' if hidden else ''
-    return f'''          <figure class="shot reveal"{hid}>
-            <button class="shot-btn" type="button" data-index="{idx}" aria-label="查看作品 {esc(item['no'])}，{esc(item['credit'])}">
+    label = f"查看{title}，{item['credit']}"
+    return f'''          <figure class="shot">
+            <a class="shot-btn" href="{item['src']}" data-index="{idx}" aria-label="{esc(label)}">
               <img src="{item['src']}" alt="{esc(alt)}" width="1100" height="619"{loading}>
               <span class="shot-no">{esc(item['no'])}</span>
               <span class="shot-meta"><span>{esc(item['credit'])}</span><span class="shot-zoom">放大 ↗</span></span>
-            </button>
+            </a>
+            <figcaption class="shot-cap"><strong>{esc(title)}</strong><span>{esc(item['credit'])}</span></figcaption>
           </figure>'''
 
 
 def member_wall():
     cells = []
     for i, m in enumerate(MEMBERS, 1):
-        cells.append(f'''        <div class="member" title="{esc(m['name'])}">
+        cells.append(f'''        <li class="member" title="{esc(m['name'])}">
           <img src="/assets/img/avatars/{esc(m['uuid'])}.png" alt="" width="42" height="42" loading="lazy">
           <span class="mname">{esc(m['name'])}</span>
           <span class="midx">{i:02d}</span>
-        </div>''')
+        </li>''')
     return '\n'.join(cells)
 
 
@@ -269,18 +278,20 @@ def seek_cards():
     for i, s in enumerate(RECRUIT['seeking']):
         st = SEEK_STYLE[s['key']]
         tags = ''.join(f'<span>{esc(t)}</span>' for t in s['tags'])
-        cards.append(f'''          <article class="seek-card reveal" style="--d:{i * 0.06:.2f}s">
-            <div class="seek-top">
-              <span class="seek-ico" style="--bg:{st['bg']};--fg:{st['fg']};--cut:{st['cut']}" aria-hidden="true">
-                {st['icon']}
-              </span>
-              <span class="seek-no" aria-hidden="true">{i + 1:02d}</span>
-            </div>
-            <span class="seek-role">{esc(s['role'])} · {esc(s['roleEn'])}</span>
-            <h3>{esc(s['headline'])}</h3>
-            <p>{esc(s['body'])}</p>
-            <div class="seek-tags">{tags}</div>
-          </article>''')
+        cards.append(f'''          <div class="reveal" style="--d:{i * 0.045:.3f}s">
+            <article class="seek-card">
+              <div class="seek-top">
+                <span class="seek-ico" style="--bg:{st['bg']};--fg:{st['fg']};--cut:{st['cut']}" aria-hidden="true">
+                  {st['icon']}
+                </span>
+                <span class="seek-no" aria-hidden="true">{i + 1:02d}</span>
+              </div>
+              <span class="seek-role">{esc(s['role'])} · {esc(s['roleEn'])}</span>
+              <h3>{esc(s['headline'])}</h3>
+              <p>{esc(s['body'])}</p>
+              <div class="seek-tags">{tags}</div>
+            </article>
+          </div>''')
     return '\n'.join(cards)
 
 
@@ -288,7 +299,7 @@ def provide_cards():
     ids = ['A / COMMUNITY', 'B / SHARING']
     cards = []
     for i, o in enumerate(RECRUIT['offers']):
-        cards.append(f'''            <article class="provide reveal" style="--d:{0.04 + i * 0.06:.2f}s">
+        cards.append(f'''            <article class="provide reveal" style="--d:{0.04 + i * 0.045:.3f}s">
               <span class="p-idx">{ids[i]}</span>
               <h3>{esc(o['title'])}</h3>
               <p>{esc(o['body'])}</p>
@@ -296,36 +307,104 @@ def provide_cards():
     return '\n'.join(cards)
 
 
+def copy_btn(value, target, label, extra_class=''):
+    cls = f'copy-btn {extra_class}'.strip()
+    return (
+        f'<button class="{cls}" type="button" data-copy="{esc(value)}" '
+        f'data-copy-target="{esc(target)}" data-label="{esc(label)}">{esc(label)}</button>'
+    )
+
+
 def qr_card():
-    return f'''        <aside class="qr-card reveal" style="--d:.08s" aria-label="审核群二维码">
+    return f'''        <aside class="qr-card" aria-label="审核群二维码">
           <div class="qr-frame">
             <img src="/assets/img/ui/qq-group-qr.png" alt="共产合作社区审核群 QQ 群二维码" width="496" height="496" loading="lazy">
           </div>
           <h3 class="qr-title">扫码加入审核群</h3>
-          <p class="qr-sub">用手机 QQ 扫描二维码，或直接访问下方链接。</p>
-          <p class="qr-url">{QQ_GROUP}</p>
+          <p class="qr-sub">用手机 QQ 扫描二维码，或直接打开下方链接。</p>
+          <p class="qr-url"><a href="{QQ_GROUP}" target="_blank" rel="noopener">{QQ_GROUP}</a></p>
         </aside>'''
 
 
-def join_copy():
+def contact_rows(prefix):
+    qq_id = f'{prefix}QQ'
+    game_id = f'{prefix}Game'
+    return f'''        <dl class="contact-rows">
+          <div class="contact-row">
+            <dt>个人 QQ</dt>
+            <dd>
+              <span class="copy-value" id="{qq_id}">{QQ_NUMBER}</span>
+              {copy_btn(QQ_NUMBER, f'#{qq_id}', '复制 QQ')}
+            </dd>
+          </div>
+          <div class="contact-row">
+            <dt>游戏内 ID</dt>
+            <dd>
+              <span class="copy-value" id="{game_id}">{esc(IN_GAME)}</span>
+              {copy_btn(IN_GAME, f'#{game_id}', '复制 ID')}
+            </dd>
+          </div>
+        </dl>'''
+
+
+def join_copy(kicker_no='05', heading_id='joinTitle'):
     return f'''        <div class="join-copy">
-          <div class="sec-kicker reveal"><span>( 05 )</span><span>JOIN THE COOPERATIVE</span></div>
-          <h2 id="joinTitle" class="reveal">想与志同道合的<br>友人一起冒险？</h2>
-          <p class="join-lede reveal">如果你对建筑和生电充满热情，欢迎联系 Yugut_，或直接扫码进入审核群。我们在合作社等你。</p>
-          <div class="contact-line reveal">
-            <span class="chip">QQ {QQ_NUMBER} <button class="copy-btn" id="copyQQ" type="button" data-qq="{QQ_NUMBER}">复制</button></span>
-          </div>
+          <div class="sec-kicker reveal"><span>( {kicker_no} )</span><span>JOIN THE COOPERATIVE</span></div>
+          <h2 id="{heading_id}" class="reveal">想与志同道合的<br>友人一起冒险？</h2>
+          <p class="join-lede reveal">如果你对建筑和生电充满热情，欢迎联系 {esc(IN_GAME)}，或直接打开审核群。我们在合作社等你。</p>
           <div class="join-actions reveal">
-            <a class="btn btn-yellow" href="{QQ_GROUP}" target="_blank" rel="noopener">加入审核群 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-yellow" href="{QQ_GROUP}" target="_blank" rel="noopener">用 QQ 打开审核群 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="/join/">查看加入方式</a>
           </div>
+          <p class="contact-fallback reveal">打不开？联系 {esc(IN_GAME)}</p>
+{contact_rows('home')}
         </div>'''
+
+
+def lightbox():
+    return f'''
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbCap" hidden>
+    <div class="lb-top">
+      <span id="lbCounter">01 / {GALLERY_COUNT:02d}</span>
+      <button class="lb-close" id="lbClose" type="button" aria-label="关闭作品查看">关闭 ✕</button>
+    </div>
+    <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="上一幅作品">←</button>
+    <div class="lb-stage">
+      <img id="lbImg" src="" alt="">
+      <div class="lb-error" id="lbError" hidden>
+        <p>图片暂时无法加载</p>
+        <button class="btn btn-yellow btn-sm" id="lbRetry" type="button">重试</button>
+      </div>
+    </div>
+    <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="下一幅作品">→</button>
+    <div class="lb-cap" id="lbCap"></div>
+    <p class="sr-only" id="lbLive" role="status" aria-live="polite"></p>
+  </div>'''
+
+
+def page_scripts(include_gallery=False):
+    gallery = f'\n  <script>window.GALLERY = {gallery_payload()};</script>' if include_gallery else ''
+    return f'''  <div class="sr-only" id="copyStatus" role="status" aria-live="polite"></div>{gallery}
+  <script src="{JS_HREF}"></script>
+</body>
+</html>
+'''
+
+
+def hero_question():
+    q = RECRUIT['intro']['question']
+    if '，' in q:
+        left, right = q.split('，', 1)
+        return f'{esc(left)}，<br>{esc(right)}'
+    return esc(q)
+
 
 # --------------------------------------------------------------------------
 # 页面
 # --------------------------------------------------------------------------
 def page_home():
-    shots = '\n'.join(shot(i, item) for i, item in enumerate(GALLERY_ITEMS))
-    gallery_json = json.dumps(GALLERY_ITEMS, ensure_ascii=False)
+    shots = '\n'.join(shot(i, item, lazy=i > 2) for i, item in enumerate(GALLERY_ITEMS))
+    remain = GALLERY_COUNT - HOME_PREVIEW
     return f'''{head('共产合作社区 · 招新进行中', SITE['description'], '/')}
 {topbar()}
 {header('home')}
@@ -342,43 +421,66 @@ def page_home():
           <span class="line"><span class="hl">合作</span></span>
           <span class="line outline">社区</span>
         </h1>
-        <p class="lede-q">你是否热爱沙盒建造，<br>享受与朋友们一起打造属于自己的虚拟世界？</p>
-        <p class="lede-a">现在，我们的社区正在寻找更多有才华的玩家加入——如果你擅长建筑或者生电，我们热烈欢迎你的加入！</p>
+        <p class="lede-q">{hero_question()}</p>
+        <p class="lede-a">{esc(RECRUIT['intro']['answer'])}</p>
+        <p class="lede-welcome">无论你是建筑达人、生电高手还是零基础新手，欢迎加入我们。</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="{QQ_GROUP}" target="_blank" rel="noopener">申请加入 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary" href="{QQ_GROUP}" target="_blank" rel="noopener">打开审核群 <span aria-hidden="true">↗</span></a>
           <a class="btn" href="#gallery">看看我们的作品 <span aria-hidden="true">↓</span></a>
         </div>
-        <dl class="stats">
-          <div class="stat"><dt>成员</dt><dd><b>21</b><span>成员</span></dd></div>
-          <div class="stat"><dt>画廊作品</dt><dd><b>{len(GALLERY_ITEMS)}</b><span>幅作品</span></dd></div>
-          <div class="stat"><dt>招新方向</dt><dd><b>03</b><span>个方向</span></dd></div>
-        </dl>
       </div>
       <div class="hero-visual">
         <div class="hero-block" aria-hidden="true"></div>
         <div class="hero-dots" aria-hidden="true"></div>
         <figure class="poster-frame">
           <span class="tape" aria-hidden="true"></span>
-          <img src="/assets/img/ui/hero.jpg" alt="社区成员的建筑截图" width="1400" height="788" fetchpriority="high">
-          <figcaption class="frame-cap"><span>FIG. 01</span><span>合作社成员截图</span></figcaption>
+          <img src="/assets/img/ui/hero.jpg" alt="多排玩家角色在大型建筑和巨龙装饰前合影" width="1400" height="788" fetchpriority="high">
+          <figcaption class="frame-cap"><span>FIG. 01</span><span>社区成员游戏内合影</span></figcaption>
         </figure>
         <div class="stamp" aria-hidden="true">
           <strong>火热<br>招新中</strong>
           <small>RECRUITING</small>
         </div>
         <figure class="mini-frame">
-          <img src="/assets/img/gallery/showcase12.jpg" alt="社区成员作品截图" width="1100" height="619" loading="lazy">
-          <figcaption class="mini-cap">FIG. 02 — 一隅</figcaption>
+          <img src="/assets/img/gallery/showcase12.jpg" alt="石板路穿过白色花丛，远处是山谷中的石砌建筑" width="1100" height="619" loading="lazy">
+          <figcaption class="mini-cap">FIG. 02 — 山谷花径</figcaption>
         </figure>
       </div>
+      <dl class="stats">
+        <div class="stat"><dt>成员</dt><dd><b>{MEMBER_COUNT}</b><span>成员</span></dd></div>
+        <div class="stat"><dt>画廊作品</dt><dd><b>{GALLERY_COUNT}</b><span>幅作品</span></dd></div>
+        <div class="stat"><dt>招新方向</dt><dd><b>{SEEK_COUNT:02d}</b><span>个方向</span></dd></div>
+      </dl>
     </section>
 
 {ticker()}
 
+    <section class="section gallery" id="gallery" aria-labelledby="galleryTitle">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <div class="sec-kicker"><span>( 01 )</span><span>GALLERY · MEMBER WORKS</span></div>
+          <div class="sec-title-row">
+            <h2 id="galleryTitle">画廊</h2>
+            <div class="gallery-head-meta">
+              <p>来自合作社成员们的一张张截图与一件件作品，记录了我们一起建造与创造的时光。</p>
+              <span class="gallery-count">{GALLERY_COUNT} WORKS / {GALLERY_COUNT} 幅作品</span>
+              <a class="text-link" href="/gallery/">进入完整画廊 →</a>
+            </div>
+          </div>
+        </header>
+        <div class="gallery-grid gallery-preview" id="galleryGrid">
+{shots}
+        </div>
+        <div class="gallery-more">
+          <button class="btn btn-outline" id="toggleGallery" type="button" data-visible="{HOME_PREVIEW}" hidden>再显示 {remain} 幅 <span aria-hidden="true">↓</span></button>
+        </div>
+      </div>
+    </section>
+
     <section class="section seek" id="seek" aria-labelledby="seekTitle">
       <div class="wrap">
         <header class="sec-head reveal">
-          <div class="sec-kicker"><span>( 01 )</span><span>WHO WE ARE LOOKING FOR</span></div>
+          <div class="sec-kicker"><span>( 02 )</span><span>WHO WE ARE LOOKING FOR</span></div>
           <div class="sec-title-row">
             <h2 id="seekTitle">我们在寻找</h2>
             <p>无论你是已经独当一面的建筑或生电玩家，还是完全没接触过这个游戏的新朋友，这里都有你的位置。</p>
@@ -393,12 +495,9 @@ def page_home():
     <section class="section about on-ink" id="about" aria-labelledby="aboutTitle">
       <div class="wrap about-grid">
         <div class="about-copy">
-          <div class="sec-kicker light reveal"><span>( 02 )</span><span>WHAT WE SHARE</span></div>
+          <div class="sec-kicker light reveal"><span>( 03 )</span><span>WHAT WE SHARE</span></div>
           <h2 id="aboutTitle" class="reveal">一起玩乐，<br><span class="outline-light">一起创造。</span></h2>
           <p class="about-sub reveal">没有任何压力，只有乐趣！</p>
-          <blockquote class="about-quote reveal">
-            “现在，我们的社区正在寻找更多有才华的玩家加入！如果你擅长建筑或者生电，我们热烈欢迎你的加入。”
-          </blockquote>
           <div class="provide-grid">
 {provide_cards()}
           </div>
@@ -410,40 +509,18 @@ def page_home():
       </div>
     </section>
 
-    <section class="section gallery" id="gallery" aria-labelledby="galleryTitle">
-      <div class="wrap">
-        <header class="sec-head reveal">
-          <div class="sec-kicker"><span>( 03 )</span><span>GALLERY · MEMBER WORKS</span></div>
-          <div class="sec-title-row">
-            <h2 id="galleryTitle">画廊</h2>
-            <div class="gallery-head-meta">
-              <p>来自合作社成员们的一张张截图与一件件作品，记录了我们一起建造与创造的时光。</p>
-              <span class="gallery-count">{len(GALLERY_ITEMS)} WORKS / {len(GALLERY_ITEMS)} 幅作品</span>
-              <a class="text-link" href="/gallery/">进入完整画廊 →</a>
-            </div>
-          </div>
-        </header>
-        <div class="gallery-grid" id="galleryGrid">
-{shots}
-        </div>
-        <div class="gallery-more">
-          <button class="btn btn-outline" id="toggleGallery" type="button" hidden>查看全部 {len(GALLERY_ITEMS)} 幅作品 <span aria-hidden="true">↓</span></button>
-        </div>
-      </div>
-    </section>
-
     <section class="section members" id="members" aria-labelledby="membersTitle">
       <div class="wrap">
         <header class="sec-head reveal">
           <div class="sec-kicker"><span>( 04 )</span><span>COOP MEMBERS</span></div>
           <div class="sec-title-row">
             <h2 id="membersTitle">成员</h2>
-            <p>社区主要成员</p>
+            <p>社区主要成员 · <a class="text-link" href="/members/">查看成员页 →</a></p>
           </div>
         </header>
-        <div class="member-wall">
+        <ul class="member-wall">
 {member_wall()}
-        </div>
+        </ul>
         <div class="member-note">
           <span>头像来自 Minotar（Minecraft 正版皮肤）</span>
         </div>
@@ -458,57 +535,32 @@ def page_home():
     </section>
   </main>
 {footer()}
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="作品查看" hidden>
-    <div class="lb-top">
-      <span id="lbCounter">01 / {len(GALLERY_ITEMS)}</span>
-      <button class="lb-close" id="lbClose" type="button" aria-label="关闭作品查看">关闭 ✕</button>
-    </div>
-    <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="上一幅作品">←</button>
-    <div class="lb-stage"><img id="lbImg" src="" alt=""></div>
-    <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="下一幅作品">→</button>
-    <div class="lb-cap" id="lbCap"></div>
-  </div>
-
-  <script>window.GALLERY = {gallery_json};</script>
-  <script src="{JS_HREF}"></script>
-</body>
-</html>
-'''
+{lightbox()}
+{page_scripts(True)}'''
 
 
 def page_gallery():
-    shots = '\n'.join(shot(i, item) for i, item in enumerate(GALLERY_ITEMS))
-    gallery_json = json.dumps(GALLERY_ITEMS, ensure_ascii=False)
-    return f'''{head('画廊 · 共产合作社区', f'共产合作社区画廊：{len(GALLERY_ITEMS)} 幅来自社区成员的截图与作品，记录了一起建造与创造的时光。', '/gallery/')}
+    shots = '\n'.join(shot(i, item, lazy=i > 2) for i, item in enumerate(GALLERY_ITEMS))
+    return f'''{head('画廊 · 共产合作社区', f'共产合作社区画廊：{GALLERY_COUNT} 幅来自社区成员的截图与作品，记录了一起建造与创造的时光。', '/gallery/')}
 {topbar()}
 {header('gallery')}
 
   <main id="main">
-    <section class="page-head" id="top" aria-labelledby="pageTitle">
+    <section class="page-head page-head-compact" id="top" aria-labelledby="pageTitle">
       <div class="wrap inner">
         <div>
           <div class="eyebrow">
             <span class="tag-yellow">GALLERY</span>
-            <span class="mono-note">MEMBER WORKS · {len(GALLERY_ITEMS)} WORKS</span>
+            <span class="mono-note">{GALLERY_COUNT} 幅作品</span>
           </div>
           <h1 id="pageTitle"><span class="line"><span class="hl">画廊</span></span></h1>
-          <div class="page-meta">
-            <span class="page-tag red">{len(GALLERY_ITEMS)} 幅作品</span>
-            <span class="page-tag">16:10 作品墙</span>
-            <span class="page-tag">点击放大 · 署名保留</span>
-          </div>
         </div>
-        <p class="page-desc">来自合作社成员们的一张张截图与一件件作品，记录了一起建造与创造的时光。点击任意作品可放大查看，摄影与制作署名逐张保留。</p>
+        <p class="page-desc">点开查看完整画面与署名。摄影与制作署名逐张保留。</p>
       </div>
     </section>
 
-    <section class="section gallery" aria-label="全部作品">
+    <section class="section gallery gallery-page" aria-label="全部作品">
       <div class="wrap">
-        <header class="section-head-simple reveal">
-          <h2>全部作品</h2>
-          <p>{len(GALLERY_ITEMS)} 幅作品 · 摄影 / 创作署名见每张图片</p>
-        </header>
         <div class="gallery-grid" id="galleryGrid">
 {shots}
         </div>
@@ -516,53 +568,34 @@ def page_gallery():
     </section>
   </main>
 {footer()}
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="作品查看" hidden>
-    <div class="lb-top">
-      <span id="lbCounter">01 / {len(GALLERY_ITEMS)}</span>
-      <button class="lb-close" id="lbClose" type="button" aria-label="关闭作品查看">关闭 ✕</button>
-    </div>
-    <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="上一幅作品">←</button>
-    <div class="lb-stage"><img id="lbImg" src="" alt=""></div>
-    <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="下一幅作品">→</button>
-    <div class="lb-cap" id="lbCap"></div>
-  </div>
-
-  <script>window.GALLERY = {gallery_json};</script>
-  <script src="{JS_HREF}"></script>
-</body>
-</html>
-'''
+{lightbox()}
+{page_scripts(True)}'''
 
 
 def page_members():
-    return f'''{head('成员 · 共产合作社区', '共产合作社区 21 位成员名单。', '/members/')}
+    return f'''{head('成员 · 共产合作社区', f'共产合作社区 {MEMBER_COUNT} 位成员名单。', '/members/')}
 {topbar()}
 {header('members')}
 
   <main id="main">
-    <section class="page-head" id="top" aria-labelledby="pageTitle">
+    <section class="page-head page-head-compact" id="top" aria-labelledby="pageTitle">
       <div class="wrap inner">
         <div>
           <div class="eyebrow">
             <span class="tag-yellow">MEMBERS</span>
-            <span class="mono-note">COOP MEMBERS · 21 MEMBERS</span>
+            <span class="mono-note">{MEMBER_COUNT} 位成员</span>
           </div>
           <h1 id="pageTitle"><span class="line"><span class="hl">成员</span></span></h1>
-          <div class="page-meta">
-            <span class="page-tag red">21 位成员</span>
-            <span class="page-tag">头像来自 Minotar</span>
-          </div>
         </div>
-        <p class="page-desc">社区主要成员</p>
+        <p class="page-desc">社区主要成员。头像来自 Minotar（Minecraft 正版皮肤）。</p>
       </div>
     </section>
 
     <section class="section members members-page" aria-label="成员名单">
       <div class="wrap">
-        <div class="member-wall">
+        <ul class="member-wall">
 {member_wall()}
-        </div>
+        </ul>
         <div class="member-note">
           <span>头像来自 Minotar（Minecraft 正版皮肤）</span>
         </div>
@@ -570,36 +603,16 @@ def page_members():
     </section>
   </main>
 {footer()}
-</body>
-</html>
-'''
+{page_scripts()}'''
 
 
 def page_join():
-    routes = f'''          <article class="route-card reveal">
-            <span class="route-step" aria-hidden="true">01</span>
-            <h3>扫码进入审核群</h3>
-            <p>用手机 QQ 扫描二维码，或直接打开审核群链接。</p>
-            <div class="route-foot"><a class="btn btn-primary btn-sm" href="{QQ_GROUP}" target="_blank" rel="noopener">打开审核群 <span aria-hidden="true">↗</span></a></div>
-          </article>
-          <article class="route-card reveal" style="--d:.06s">
-            <span class="route-step" aria-hidden="true">02</span>
-            <h3>加 QQ 联系 Yugut_</h3>
-            <p>在 QQ 搜索 <strong>{QQ_NUMBER}</strong>，或点击复制 QQ 号，添加 Yugut_ 说明你想加入合作社。</p>
-            <div class="route-foot"><button class="btn btn-outline btn-sm copy-btn" id="copyQQ" type="button" data-qq="{QQ_NUMBER}">复制 QQ 号 · {QQ_NUMBER}</button></div>
-          </article>
-          <article class="route-card reveal" style="--d:.12s">
-            <span class="route-step" aria-hidden="true">03</span>
-            <h3>在游戏里找到我们</h3>
-            <p>在游戏里联系 <strong>Yugut_</strong>，或者在审核群里打个招呼，告诉大家你想加入合作社。</p>
-            <div class="route-foot"><a class="btn btn-outline btn-sm" href="{QQ_GROUP}" target="_blank" rel="noopener">加入审核群 <span aria-hidden="true">↗</span></a></div>
-          </article>'''
-    return f'''{head('加入我们 · 共产合作社区', '加入共产合作社区：扫码进入审核群，联系 Yugut_（QQ 656669487），我们在合作社等你。', '/join/')}
+    return f'''{head('加入我们 · 共产合作社区', f'加入共产合作社区：打开审核群，联系 {IN_GAME}（QQ {QQ_NUMBER}），我们在合作社等你。', '/join/')}
 {topbar()}
 {header('join')}
 
   <main id="main">
-    <section class="page-head" id="top" aria-labelledby="pageTitle">
+    <section class="page-head page-head-compact" id="top" aria-labelledby="pageTitle">
       <div class="wrap inner">
         <div>
           <div class="eyebrow">
@@ -607,55 +620,35 @@ def page_join():
             <span class="mono-note">JOIN THE COOPERATIVE</span>
           </div>
           <h1 id="pageTitle"><span class="line">加入</span><span class="line"><span class="hl">我们</span></span></h1>
-          <div class="page-meta">
-            <span class="page-tag red">招新进行中</span>
-            <span class="page-tag">审核群 · QQ 群</span>
-            <span class="page-tag">QQ {QQ_NUMBER}</span>
-          </div>
         </div>
-        <p class="page-desc">如果你对建筑和生电充满热情，想与志同道合的友人一起冒险，欢迎联系 <strong>Yugut_</strong>（QQ：{QQ_NUMBER}），或者扫码进入审核群。</p>
+        <p class="page-desc">建筑、生电、第一次玩都欢迎。打开审核群，或联系 <strong>{esc(IN_GAME)}</strong>。</p>
       </div>
     </section>
 
-    <section class="join join-page" aria-label="加入方式">
+    <section class="section join join-page" aria-labelledby="joinTitle">
       <div class="wrap join-grid">
         <div class="join-copy">
-          <div class="sec-kicker reveal"><span>( JOIN )</span><span>THREE WAYS TO REACH US</span></div>
-          <h2 class="reveal">一起玩乐，<br>一起创造。</h2>
+          <div class="sec-kicker reveal"><span>( JOIN )</span><span>HOW TO REACH US</span></div>
+          <h2 id="joinTitle" class="reveal">一起玩乐，<br>一起创造。</h2>
           <p class="join-lede reveal">没有任何压力，只有乐趣！成员们互相帮助，共享素材和技术，打造更美丽、更高效的世界。</p>
-          <div class="contact-line reveal">
-            <span class="chip">QQ {QQ_NUMBER} <button class="copy-btn" id="copyQQ2" type="button" data-qq="{QQ_NUMBER}">复制</button></span>
-          </div>
           <div class="join-actions reveal">
-            <a class="btn btn-yellow" href="{QQ_GROUP}" target="_blank" rel="noopener">加入审核群 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-yellow" href="{QQ_GROUP}" target="_blank" rel="noopener">用 QQ 打开审核群 <span aria-hidden="true">↗</span></a>
           </div>
+          <p class="contact-fallback reveal">打不开？联系 {esc(IN_GAME)}</p>
+{contact_rows('join')}
+          <p class="join-note reveal">{esc(RECRUIT['join']['note'])} 招新方向见下方。</p>
         </div>
 {qr_card()}
       </div>
     </section>
 
-    <section class="section seek" aria-labelledby="routesTitle">
+    <section class="section seek" aria-labelledby="seekTitle">
       <div class="wrap">
         <header class="sec-head reveal">
-          <div class="sec-kicker"><span>( 01 )</span><span>HOW TO JOIN</span></div>
+          <div class="sec-kicker"><span>( 01 )</span><span>WHO WE ARE LOOKING FOR</span></div>
           <div class="sec-title-row">
-            <h2 id="routesTitle">怎么加入我们</h2>
-            <p>三种联系方式任选其一，没有额外门槛，欢迎先来聊聊。</p>
-          </div>
-        </header>
-        <div class="route-grid">
-{routes}
-        </div>
-      </div>
-    </section>
-
-    <section class="section about on-ink" aria-labelledby="seekTitle">
-      <div class="wrap">
-        <header class="sec-head reveal" style="border-color:rgba(241,235,221,.35)">
-          <div class="sec-kicker light"><span>( 02 )</span><span>WHO WE ARE LOOKING FOR</span></div>
-          <div class="sec-title-row">
-            <h2 id="seekTitle" style="color:var(--paper)">我们在寻找</h2>
-            <p style="color:rgba(241,235,221,.75)">无论你是建筑达人、生电高手，还是零基础新手，这里都有你的位置。</p>
+            <h2 id="seekTitle">我们在寻找</h2>
+            <p>无论你是建筑达人、生电高手，还是零基础新手，这里都有你的位置。</p>
           </div>
         </header>
         <div class="seek-grid">
@@ -665,11 +658,8 @@ def page_join():
     </section>
   </main>
 {footer()}
+{page_scripts()}'''
 
-  <script src="{JS_HREF}"></script>
-</body>
-</html>
-'''
 
 def page_404():
     return f'''{head('页面不存在 · 共产合作社区', '页面不存在，返回共产合作社区首页。', '/404.html')}
@@ -690,9 +680,7 @@ def page_404():
     </section>
   </main>
 {footer()}
-</body>
-</html>
-'''
+{page_scripts()}'''
 
 
 HEADERS_FILE = '''/*

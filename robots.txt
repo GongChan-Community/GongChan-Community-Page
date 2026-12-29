@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gongchan-community.github.io/GongChan-Community-Page/sitemap.xml
